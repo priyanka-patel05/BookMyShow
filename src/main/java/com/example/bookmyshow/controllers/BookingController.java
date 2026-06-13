@@ -1,0 +1,43 @@
+package com.example.bookmyshow.controllers;
+
+
+import com.example.bookmyshow.dtos.BookTicketRequestDTO;
+import com.example.bookmyshow.dtos.BookTicketResponseDTO;
+import com.example.bookmyshow.dtos.ResponseStatus;
+import com.example.bookmyshow.models.Booking;
+import com.example.bookmyshow.service.BookingService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+
+@Controller
+public class BookingController {
+
+
+    private BookingService bookingService;
+
+    @Autowired
+    BookingController (BookingService bookingService){
+        this.bookingService = bookingService;
+    }
+
+    BookTicketResponseDTO bookTicket(BookTicketRequestDTO request){
+        BookTicketResponseDTO response = new BookTicketResponseDTO();
+
+        try{
+            Booking booking = bookingService.bookTicket(
+                    request.getShowSeatIds(),
+                    request.getShowId(),
+                    request.getUserID()
+            );
+
+            response.setBookingId(booking.getId());
+            response.setAmount(booking.getAmount());
+            response.setResponseStatus(ResponseStatus.SUCCESS);
+        }catch(Exception ex){
+            response.setResponseStatus(ResponseStatus.FAILED);
+        }
+
+        return response;
+    }
+
+}
